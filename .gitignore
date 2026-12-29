@@ -1,0 +1,25 @@
+# Sensitive configuration (contains live Azure Logic App sig= SAS keys)
+config.js
+frontend/js/config.js
+local.settings.json
+
+# Environment files
+.env
+.env.*
+
+# Python
+.venv/
+.venv_api/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.python_packages/
+
+# Node / Editor / OS
+node_modules/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log

@@ -1,0 +1,50 @@
+name: Deploy SiteSnap Frontend to Azure Blob Storage ($web)
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Detect frontend source folder
+        id: frontend
+        shell: bash
+        run: |
+          if [ -d "frontend" ]; then
+            echo "dir=frontend" >> "$GITHUB_OUTPUT"
+          elif [ -d "public" ]; then
+            echo "dir=public" >> "$GITHUB_OUTPUT"
+          else
+            echo "dir=." >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload static files to Azure Storage $web container
+        uses: azure/cli@v2
+        with:
+          inlineScript: |
+            echo "Uploading files from '${{ steps.frontend.outputs.dir }}' to \$web on '${{ secrets.AZURE_STORAGE_ACCOUNT }}'..."
+            az storage blob upload-batch \
+              --account-name "${{ secrets.AZURE_STORAGE_ACCOUNT }}" \
+              --auth-mode login \
+              --source "${{ steps.frontend.outputs.dir }}" \
+              --destination '$web' \
+              --overwrite \
+              --exclude-path ".git*" \
+              --exclude-path ".github*" \
+              --exclude-path "config.js" \
+              --exclude-path "config.example.js" \
+              --exclude-path "js/config.js" \
+              --exclude-path "js/config.example.js"
