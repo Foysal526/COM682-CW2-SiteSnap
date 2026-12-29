@@ -19,32 +19,16 @@ jobs:
         with:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
 
-      - name: Detect frontend source folder
-        id: frontend
-        shell: bash
-        run: |
-          if [ -d "frontend" ]; then
-            echo "dir=frontend" >> "$GITHUB_OUTPUT"
-          elif [ -d "public" ]; then
-            echo "dir=public" >> "$GITHUB_OUTPUT"
-          else
-            echo "dir=." >> "$GITHUB_OUTPUT"
-          fi
-
       - name: Upload static files to Azure Storage $web container
         uses: azure/cli@v2
         with:
+          azcliversion: latest
           inlineScript: |
-            echo "Uploading files from '${{ steps.frontend.outputs.dir }}' to \$web on '${{ secrets.AZURE_STORAGE_ACCOUNT }}'..."
+            echo "Uploading files from 'frontend' to \$web on '${{ secrets.AZURE_STORAGE_ACCOUNT }}'..."
+            rm -f frontend/js/config.example.js frontend/config.example.js
             az storage blob upload-batch \
               --account-name "${{ secrets.AZURE_STORAGE_ACCOUNT }}" \
               --auth-mode login \
-              --source "${{ steps.frontend.outputs.dir }}" \
               --destination '$web' \
-              --overwrite \
-              --exclude-path ".git*" \
-              --exclude-path ".github*" \
-              --exclude-path "config.js" \
-              --exclude-path "config.example.js" \
-              --exclude-path "js/config.js" \
-              --exclude-path "js/config.example.js"
+              --source frontend \
+              --overwrite
