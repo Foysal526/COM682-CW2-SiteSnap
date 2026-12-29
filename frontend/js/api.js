@@ -609,21 +609,28 @@
     },
 
     /**
-     * Optional Azure AI Translator helper (Lab 12 pattern)
+     * Advanced Feature 2: Azure AI Translator helper (Lab 12 pattern)
      */
     async translateText(text, targetLang) {
-      if (cfg.USE_MOCK_MODE || !cfg.TRANSLATOR_API_KEY || cfg.TRANSLATOR_API_KEY.startsWith("<")) {
+      const key = String(cfg.TRANSLATOR_API_KEY || "").trim();
+      const keyIsPlaceholder =
+        !key || key.startsWith("<") || key.startsWith("PASTE_") || key.includes("<YOUR_");
+      if (cfg.USE_MOCK_MODE || keyIsPlaceholder) {
         const labels = { fr: "FR", es: "ES", de: "DE", pl: "PL" };
-        return `[Mock ${labels[targetLang] || targetLang.toUpperCase()} preview] ${text} — Connect Azure AI Translator in config.js for live translation.`;
+        return `[Mock ${labels[targetLang] || targetLang.toUpperCase()} preview] ${text} — Paste your Azure AI Translator KEY 1 into config.js for live translation.`;
       }
 
-      const url = `${cfg.TRANSLATOR_API_URL}?api-version=3.0&to=${encodeURIComponent(targetLang)}`;
+      const base = String(cfg.TRANSLATOR_API_URL || "")
+        .trim()
+        .replace(/\/+$/, "")
+        .replace(/\/translate$/i, "");
+      const url = `${base}/translate?api-version=3.0&to=${encodeURIComponent(targetLang)}`;
       const res = await fetch(url, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Ocp-Apim-Subscription-Key": cfg.TRANSLATOR_API_KEY,
-          "Ocp-Apim-Subscription-Region": cfg.TRANSLATOR_REGION,
+          "Ocp-Apim-Subscription-Key": key,
+          "Ocp-Apim-Subscription-Region": String(cfg.TRANSLATOR_REGION || "").trim(),
         },
         body: JSON.stringify([{ text }]),
       });
